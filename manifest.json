@@ -1,0 +1,16 @@
+{
+  "name": "ExamSet — Exam & Question Bank Manager",
+  "short_name": "ExamSet",
+  "description": "Manage exam sets and question banks with ease",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F7F6FF",
+  "theme_color": "#6C47FF",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='32' fill='%236C47FF'/><text y='130' x='40' font-size='110'>📋</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

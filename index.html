@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ExamSet — Exam & Question Bank Manager</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#6C47FF" />
+<style>
+  :root {
+    --primary: #6C47FF;
+    --primary-dark: #5535E0;
+    --primary-light: #EDE9FF;
+    --accent: #FF6B47;
+    --accent-light: #FFF0ED;
+    --green: #18A06A;
+    --green-light: #E3F8F0;
+    --amber: #E8930A;
+    --amber-light: #FFF5E0;
+    --surface: #FFFFFF;
+    --surface-2: #F7F6FF;
+    --surface-3: #F0EEF9;
+    --border: #E2DEFF;
+    --border-2: #CBC4F5;
+    --text: #1A1340;
+    --text-2: #4B4479;
+    --text-3: #8A84B0;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --radius-xs: 6px;
+    --shadow: 0 4px 24px rgba(108,71,255,0.10);
+    --shadow-card: 0 2px 12px rgba(108,71,255,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--surface-2);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── VIEWS ─── */
+  .view { display: none; min-height: 100vh; }
+  .view.active { display: flex; }
+
+  /* ─── LOGIN ─── */
+  #view-login {
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1A1340 0%, #3B2A8A 50%, #6C47FF 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #view-login::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: rgba(108,71,255,0.18);
+    top: -200px; right: -200px;
+  }
+
+  #view-login::after {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: rgba(255,107,71,0.10);
+    bottom: -150px; left: -100px;
+  }
+
+  .login-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    padding: 52px 44px;
+    width: 400px;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .login-logo {
+    width: 64px; height: 64px;
+    background: var(--primary);
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 28px;
+    box-shadow: 0 8px 32px rgba(108,71,255,0.4);
+  }
+
+  .login-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  .login-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 40px;
+  }
+
+  .btn-google {
+    width: 100%;
+    padding: 14px 20px;
+    background: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 700;
+    color: #1A1340;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+  }
+
+  .btn-google:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.22); }
+  .btn-google:active { transform: translateY(0); }
+
+  .btn-google .g-icon {
+    width: 20px; height: 20px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23FFC107' d='M43.6 20.1H42V20H24v8h11.3C33.7 32.1 29.2 35 24 35c-6.1 0-11-4.9-11-11s4.9-11 11-11c2.8 0 5.3 1 7.2 2.7l5.7-5.7C33.5 7.3 29 5 24 5 12.9 5 4 13.9 4 25s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z'/%3E%3Cpath fill='%23FF3D00' d='m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c2.8 0 5.3 1 7.2 2.7l5.7-5.7C33.5 7.3 29 5 24 5c-7.7 0-14.4 4.4-17.7 9.7z'/%3E%3Cpath fill='%234CAF50' d='M24 45c4.9 0 9.3-1.9 12.7-4.9l-5.9-5c-1.7 1.2-3.9 2-6.8 2-5.2 0-9.6-3.5-11.2-8.2l-6.5 5C9.5 40.5 16.2 45 24 45z'/%3E%3Cpath fill='%231976D2' d='M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.3 5.6l5.9 5c-.4.4 6.1-4.5 6.1-13.6 0-1.3-.1-2.6-.4-3.9z'/%3E%3C/svg%3E") center/cover;
+    flex-shrink: 0;
+  }
+
+  .login-footer {
+    margin-top: 28px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.35);
+  }
+
+  /* ─── APP SHELL ─── */
+  #view-home, #view-exam, #view-bank {
+    flex-direction: column;
+  }
+
+  /* ─── NAVBAR ─── */
+  .navbar {
+    height: 60px;
+    background: var(--surface);
+    border-bottom: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(108,71,255,0.06);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 17px;
+    color: var(--primary);
+    letter-spacing: -0.3px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .nav-logo-icon {
+    width: 34px; height: 34px;
+    background: var(--primary);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .nav-spacer { flex: 1; }
+
+  .nav-avatar {
+    width: 34px; height: 34px;
+    background: var(--primary-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--primary);
+    cursor: pointer;
+    border: 2px solid var(--border);
+  }
+
+  /* ─── PAGE CONTENT ─── */
+  .page-content {
+    flex: 1;
+    padding: 32px 24px;
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* ─── PAGE HEADER ─── */
+  .page-header { margin-bottom: 32px; }
+
+  .page-header h1 {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .page-header p {
+    font-size: 14px;
+    color: var(--text-3);
+    margin-top: 4px;
+  }
+
+  /* ─── SECTION ─── */
+  .section { margin-bottom: 36px; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-badge {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .btn-link {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* ─── CARDS GRID ─── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+  }
+
+  .card:hover {
+    border-color: var(--border-2);
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .card-icon {
+    width: 42px; height: 42px;
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+
+  .card-icon.purple { background: var(--primary-light); }
+  .card-icon.orange { background: var(--accent-light); }
+  .card-icon.green  { background: var(--green-light); }
+  .card-icon.amber  { background: var(--amber-light); }
+
+  .card-meta { flex: 1; min-width: 0; }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-sub {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+
+  .card-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+
+  .tag.purple { background: var(--primary-light); color: var(--primary); }
+  .tag.orange  { background: var(--accent-light);  color: #C0400A; }
+  .tag.green   { background: var(--green-light);   color: #0E7050; }
+  .tag.amber   { background: var(--amber-light);   color: #8A5A00; }
+  .tag.gray    { background: #F0EEF9;              color: var(--text-2); }
+
+  .card-stats { display: flex; gap: 16px; }
+
+  .stat { display: flex; flex-direction: column; gap: 2px; }
+
+  .stat-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-3);
+    font-weight: 600;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 4px;
+    border-top: 1px solid var(--border);
+  }
+
+  .card-date { font-size: 11px; color: var(--text-3); }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 3px 12px rgba(108,71,255,0.28);
+  }
+
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 5px 18px rgba(108,71,255,0.38); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 1.5px solid var(--border-2);
+  }
+
+  .btn-outline:hover { background: var(--primary-light); border-color: var(--primary); }
+
+  .btn-green {
+    background: var(--green);
+    color: #fff;
+    box-shadow: 0 3px 12px rgba(24,160,106,0.25);
+  }
+
+  .btn-green:hover { background: #118054; transform: translateY(-1px); }
+
+  .btn-sm { padding: 7px 14px; font-size: 12px; }
+
+  /* ─── BACK BUTTON ─── */
+  .btn-back {
+    background: none;
+    border: 1.5px solid var(--border);
+    color: var(--text-2);
+    border-radius: var(--radius-sm);
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+
+  .btn-back:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+  /* ─── EXAM WINDOW ─── */
+  .exam-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .exam-topbar {
+    height: 60px;
+    background: var(--surface);
+    border-bottom: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .exam-title-area { flex: 1; }
+  .exam-title-area h2 { font-size: 16px; font-weight: 800; color: var(--text); }
+  .exam-title-area span { font-size: 12px; color: var(--text-3); }
+
+  .timer {
+    background: var(--accent-light);
+    color: #C0400A;
+    font-weight: 800;
+    font-size: 15px;
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    letter-spacing: 1px;
+    min-width: 80px;
+    text-align: center;
+  }
+
+  .exam-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .question-panel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px;
+  }
+
+  .question-sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-left: 1.5px solid var(--border);
+    padding: 20px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .q-number {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .q-text {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 28px;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    list-style: none;
+  }
+
+  .option-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 600;
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  .option-item:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+  .option-item.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+
+  .option-key {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .option-item.selected .option-key { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  .q-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .sidebar-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 12px;
+  }
+
+  .q-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 24px;
+  }
+
+  .q-dot {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-3);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .q-dot:hover { border-color: var(--primary); color: var(--primary); }
+  .q-dot.answered { background: var(--primary-light); border-color: var(--border-2); color: var(--primary); }
+  .q-dot.current  { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  .sidebar-progress {
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-top: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 3px;
+    transition: width 0.3s;
+  }
+
+  .progress-text {
+    font-size: 12px;
+    color: var(--text-3);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* ─── BANK WINDOW ─── */
+  .bank-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .bank-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .bank-sidebar {
+    width: 260px;
+    background: var(--surface);
+    border-right: 1.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .bank-sidebar-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bank-sidebar-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .search-box {
+    width: 100%;
+    padding: 8px 12px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-box:focus { border-color: var(--primary); }
+  .search-box::placeholder { color: var(--text-3); }
+
+  .topic-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+  }
+
+  .topic-item {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .topic-item:hover { background: var(--primary-light); color: var(--primary); }
+  .topic-item.active { background: var(--primary-light); color: var(--primary); font-weight: 800; }
+
+  .topic-count {
+    background: var(--border);
+    color: var(--text-3);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+  }
+
+  .topic-item.active .topic-count { background: var(--primary); color: #fff; }
+
+  .bank-main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 32px;
+  }
+
+  .bank-main-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .bank-main-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .bank-main-sub {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+
+  .q-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .q-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    transition: all 0.15s;
+  }
+
+  .q-card:hover { border-color: var(--border-2); box-shadow: var(--shadow-card); }
+
+  .q-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .q-card-num {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+
+  .q-card-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .q-card-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .q-opt {
+    font-size: 12px;
+    color: var(--text-2);
+    padding: 6px 10px;
+    background: var(--surface-2);
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    display: flex;
+    gap: 6px;
+  }
+
+  .q-opt.correct { background: var(--green-light); color: #0E7050; border-color: #B6EDD8; }
+  .q-opt-key { font-weight: 800; }
+
+  /* ─── EMPTY STATE ─── */
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text-3); }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-title { font-size: 16px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
+  .empty-sub { font-size: 13px; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 640px) {
+    .page-content { padding: 20px 16px; }
+    .question-sidebar { display: none; }
+    .bank-sidebar { width: 200px; }
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     LOGIN VIEW
+═══════════════════════════════════════════════ -->
+<div id="view-login" class="view active">
+  <div class="login-card">
+    <div class="login-logo">📋</div>
+    <h1 class="login-title">ExamSet</h1>
+    <p class="login-sub">Exam & Question Bank Manager</p>
+    <button class="btn-google" onclick="goHome()">
+      <span class="g-icon"></span>
+      Continue with Google
+    </button>
+    <p class="login-footer">By continuing you agree to our Terms of Service &amp; Privacy Policy</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     HOME VIEW
+═══════════════════════════════════════════════ -->
+<div id="view-home" class="view">
+  <nav class="navbar">
+    <div class="nav-logo" onclick="goHome()">
+      <div class="nav-logo-icon">📋</div>
+      ExamSet
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-avatar" title="User Profile">A</div>
+  </nav>
+
+  <div class="page-content">
+    <div class="page-header">
+      <h1>Dashboard</h1>
+      <p>Welcome back — here's your recent activity</p>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">
+          📝 Recent Exam Sets
+          <span class="section-badge">3</span>
+        </div>
+        <button class="btn-link">View all</button>
+      </div>
+      <div class="cards-grid" id="exam-sets-grid"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">
+          🗂️ Recent Question Banks
+          <span class="section-badge">3</span>
+        </div>
+        <button class="btn-link">View all</button>
+      </div>
+      <div class="cards-grid" id="question-banks-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     EXAM WINDOW
+═══════════════════════════════════════════════ -->
+<div id="view-exam" class="view">
+  <div class="exam-shell">
+    <div class="exam-topbar">
+      <button class="btn-back" onclick="goHome()">← Back</button>
+      <div class="exam-title-area">
+        <h2 id="exam-window-title">Exam Title</h2>
+        <span id="exam-window-sub">Loading...</span>
+      </div>
+      <div class="timer" id="exam-timer">45:00</div>
+      <button class="btn btn-green btn-sm" onclick="alert('Submit feature coming soon!')">
+        Submit Exam
+      </button>
+    </div>
+    <div class="exam-body">
+      <div class="question-panel" id="question-panel"></div>
+      <div class="question-sidebar">
+        <div class="sidebar-label">Questions</div>
+        <div class="q-grid" id="q-nav-grid"></div>
+        <div class="sidebar-progress">
+          <div class="progress-text">
+            <span>Progress</span>
+            <span id="progress-count">0 / 0</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" style="width:100%;margin-top:12px;justify-content:center" onclick="alert('Submit feature coming soon!')">
+          Submit Exam
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     QUESTION BANK WINDOW
+═══════════════════════════════════════════════ -->
+<div id="view-bank" class="view">
+  <div class="bank-shell">
+    <div class="exam-topbar">
+      <button class="btn-back" onclick="goHome()">← Back</button>
+      <div class="exam-title-area">
+        <h2 id="bank-window-title">Question Bank</h2>
+        <span id="bank-window-sub">Loading...</span>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="alert('Add Question feature coming soon!')">
+        + Add Question
+      </button>
+    </div>
+    <div class="bank-body">
+      <div class="bank-sidebar">
+        <div class="bank-sidebar-header">
+          <div class="bank-sidebar-title">Topics</div>
+          <input class="search-box" type="text" placeholder="Search topics..." id="topic-search" oninput="filterTopics(this.value)" />
+        </div>
+        <div class="topic-list" id="topic-list"></div>
+      </div>
+      <div class="bank-main">
+        <div class="bank-main-header">
+          <div>
+            <div class="bank-main-title" id="bank-topic-title">All Questions</div>
+            <div class="bank-main-sub" id="bank-topic-sub">Showing all questions in this bank</div>
+          </div>
+          <button class="btn btn-outline btn-sm">Filter</button>
+        </div>
+        <div class="q-list" id="bank-q-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// ExamSet — All App Logic (merged from app.js)
+// ─────────────────────────────────────────────
+
+// ─── MOCK DATA ───────────────────────────────
+
+const EXAM_SETS = [
+  {
+    id: 'exam-1',
+    title: 'Biology Final — Chapter 5 & 6',
+    subject: 'Biology',
+    totalQuestions: 30,
+    duration: 45,
+    lastOpened: '2 hours ago',
+    color: 'purple',
+    icon: '🧬',
+    attempts: 3,
+    avgScore: 72,
+    questions: [
+      { id: 'q1', text: 'Which organelle is known as the powerhouse of the cell?', options: ['Nucleus', 'Mitochondria', 'Ribosome', 'Golgi Apparatus'], correct: 1 },
+      { id: 'q2', text: 'What is the process by which plants make food using sunlight?', options: ['Respiration', 'Fermentation', 'Photosynthesis', 'Transpiration'], correct: 2 },
+      { id: 'q3', text: 'DNA stands for:', options: ['Deoxyribonucleic Acid', 'Dinitrogen Acid', 'Dinucleotide Adenine', 'Deoxyribose Nucleic Array'], correct: 0 },
+      { id: 'q4', text: 'Which blood type is considered the universal donor?', options: ['Type A', 'Type B', 'Type AB', 'Type O'], correct: 3 },
+      { id: 'q5', text: 'The study of fungi is known as:', options: ['Botany', 'Mycology', 'Virology', 'Zoology'], correct: 1 }
+    ]
+  },
+  {
+    id: 'exam-2',
+    title: 'Physics MCQ — Motion & Forces',
+    subject: 'Physics',
+    totalQuestions: 25,
+    duration: 35,
+    lastOpened: 'Yesterday',
+    color: 'orange',
+    icon: '⚛️',
+    attempts: 1,
+    avgScore: 88,
+    questions: [
+      { id: 'q1', text: "Newton's second law of motion states that Force equals:", options: ['Mass × Velocity', 'Mass × Acceleration', 'Weight × Speed', 'Mass × Distance'], correct: 1 },
+      { id: 'q2', text: 'The SI unit of force is:', options: ['Watt', 'Joule', 'Newton', 'Pascal'], correct: 2 },
+      { id: 'q3', text: 'Which of the following is a scalar quantity?', options: ['Force', 'Velocity', 'Acceleration', 'Speed'], correct: 3 }
+    ]
+  },
+  {
+    id: 'exam-3',
+    title: 'Mathematics — Algebra & Functions',
+    subject: 'Mathematics',
+    totalQuestions: 40,
+    duration: 60,
+    lastOpened: '3 days ago',
+    color: 'green',
+    icon: '📐',
+    attempts: 5,
+    avgScore: 65,
+    questions: [
+      { id: 'q1', text: 'What is the value of x if 2x + 6 = 14?', options: ['3', '4', '5', '6'], correct: 1 },
+      { id: 'q2', text: 'The slope of a horizontal line is:', options: ['1', '-1', '0', 'Undefined'], correct: 2 },
+      { id: 'q3', text: 'Which of the following is a quadratic equation?', options: ['y = 3x + 2', 'y = x² + 5x + 6', 'y = 1/x', 'y = √x'], correct: 1 },
+      { id: 'q4', text: 'The sum of angles in a triangle equals:', options: ['90°', '180°', '270°', '360°'], correct: 1 }
+    ]
+  }
+];
+
+const QUESTION_BANKS = [
+  {
+    id: 'bank-1',
+    title: 'SSC Science Question Pool',
+    category: 'Science',
+    totalQuestions: 248,
+    lastUpdated: '1 day ago',
+    color: 'amber',
+    icon: '🔬',
+    topics: [
+      {
+        name: 'Physics', count: 85,
+        questions: [
+          { id: 'bq1', text: "Define Newton's First Law of Motion.", options: ['An object at rest stays at rest unless acted upon by force', 'F = ma', 'Action and reaction are equal', 'None of the above'], correct: 0 },
+          { id: 'bq2', text: 'What is the unit of electric current?', options: ['Volt', 'Ohm', 'Ampere', 'Watt'], correct: 2 },
+          { id: 'bq3', text: 'Which type of wave is sound?', options: ['Transverse', 'Electromagnetic', 'Longitudinal', 'Surface'], correct: 2 }
+        ]
+      },
+      {
+        name: 'Chemistry', count: 93,
+        questions: [
+          { id: 'bq4', text: 'What is the atomic number of Carbon?', options: ['4', '6', '8', '12'], correct: 1 },
+          { id: 'bq5', text: 'pH of pure water at 25°C is:', options: ['5', '6', '7', '8'], correct: 2 },
+          { id: 'bq6', text: 'Which gas is produced when acid reacts with metal?', options: ['Oxygen', 'CO₂', 'Hydrogen', 'Nitrogen'], correct: 2 }
+        ]
+      },
+      {
+        name: 'Biology', count: 70,
+        questions: [
+          { id: 'bq7', text: 'The basic unit of life is:', options: ['Organ', 'Tissue', 'Cell', 'Atom'], correct: 2 },
+          { id: 'bq8', text: 'Insulin is produced by which organ?', options: ['Liver', 'Kidney', 'Pancreas', 'Stomach'], correct: 2 }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'bank-2',
+    title: 'HSC Bangla Literature Bank',
+    category: 'Literature',
+    totalQuestions: 175,
+    lastUpdated: '5 hours ago',
+    color: 'purple',
+    icon: '📚',
+    topics: [
+      {
+        name: 'Prose', count: 80,
+        questions: [
+          { id: 'bq9', text: 'রবীন্দ্রনাথ ঠাকুর কোন সালে নোবেল পুরস্কার পান?', options: ['১৯০৫', '১৯১৩', '১৯২০', '১৯২৫'], correct: 1 },
+          { id: 'bq10', text: 'বাংলা সাহিত্যের প্রথম উপন্যাস কোনটি?', options: ['আলালের ঘরের দুলাল', 'দুর্গেশনন্দিনী', 'বিষবৃক্ষ', 'কপালকুণ্ডলা'], correct: 0 }
+        ]
+      },
+      {
+        name: 'Poetry', count: 95,
+        questions: [
+          { id: 'bq11', text: '"আমার সোনার বাংলা" গানটি কে লিখেছেন?', options: ['কাজী নজরুল ইসলাম', 'রবীন্দ্রনাথ ঠাকুর', 'জীবনানন্দ দাশ', 'শামসুর রাহমান'], correct: 1 }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'bank-3',
+    title: 'English Grammar Master Bank',
+    category: 'English',
+    totalQuestions: 310,
+    lastUpdated: '2 days ago',
+    color: 'green',
+    icon: '🔤',
+    topics: [
+      {
+        name: 'Tenses', count: 120,
+        questions: [
+          { id: 'bq12', text: 'Which sentence is in the Present Perfect tense?', options: ['She walks to school', 'She walked to school', 'She has walked to school', 'She will walk to school'], correct: 2 },
+          { id: 'bq13', text: 'The past tense of "bring" is:', options: ['bringed', 'brought', 'brung', 'brang'], correct: 1 }
+        ]
+      },
+      {
+        name: 'Vocabulary', count: 100,
+        questions: [
+          { id: 'bq14', text: 'The antonym of "benevolent" is:', options: ['kind', 'malevolent', 'generous', 'amicable'], correct: 1 }
+        ]
+      },
+      {
+        name: 'Sentence Structure', count: 90,
+        questions: [
+          { id: 'bq15', text: 'Which of the following is a compound sentence?', options: ['I went to school', 'I went to school and she stayed home', 'Although I went to school, I learned nothing', 'Running late, he took a taxi'], correct: 1 }
+        ]
+      }
+    ]
+  }
+];
+
+// ─── STATE ───────────────────────────────────
+
+let activeExam = null;
+let currentQuestion = 0;
+let answers = {};
+let timerInterval = null;
+let timeLeft = 0;
+
+let activeBank = null;
+let activeTopic = null;
+
+// ─── VIEW ROUTING ────────────────────────────
+
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── HOME ────────────────────────────────────
+
+function goHome() {
+  clearTimer();
+  showView('view-home');
+  renderDashboard();
+}
+
+function renderDashboard() {
+  renderExamCards();
+  renderBankCards();
+}
+
+function renderExamCards() {
+  const grid = document.getElementById('exam-sets-grid');
+  grid.innerHTML = '';
+  EXAM_SETS.forEach(set => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-icon ${set.color}">${set.icon}</div>
+        <div class="card-meta">
+          <div class="card-title">${set.title}</div>
+          <div class="card-sub">Last opened: ${set.lastOpened}</div>
+        </div>
+      </div>
+      <div class="card-tags">
+        <span class="tag ${set.color}">${set.subject}</span>
+        <span class="tag gray">${set.totalQuestions} Questions</span>
+        <span class="tag gray">${set.duration} min</span>
+      </div>
+      <div class="card-stats">
+        <div class="stat">
+          <div class="stat-val">${set.attempts}</div>
+          <div class="stat-label">Attempts</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">${set.avgScore}%</div>
+          <div class="stat-label">Avg Score</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="card-date">📅 ${set.lastOpened}</span>
+        <button class="btn btn-primary btn-sm" onclick="openExam('${set.id}')">
+          Open Exam Window
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderBankCards() {
+  const grid = document.getElementById('question-banks-grid');
+  grid.innerHTML = '';
+  QUESTION_BANKS.forEach(bank => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-icon ${bank.color}">${bank.icon}</div>
+        <div class="card-meta">
+          <div class="card-title">${bank.title}</div>
+          <div class="card-sub">Updated: ${bank.lastUpdated}</div>
+        </div>
+      </div>
+      <div class="card-tags">
+        <span class="tag ${bank.color}">${bank.category}</span>
+        <span class="tag gray">${bank.totalQuestions} Questions</span>
+        <span class="tag gray">${bank.topics.length} Topics</span>
+      </div>
+      <div class="card-stats">
+        <div class="stat">
+          <div class="stat-val">${bank.totalQuestions}</div>
+          <div class="stat-label">Total Q's</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">${bank.topics.length}</div>
+          <div class="stat-label">Topics</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="card-date">🗂️ ${bank.category}</span>
+        <button class="btn btn-green btn-sm" onclick="openBank('${bank.id}')">
+          Open Question Bank
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ─── EXAM WINDOW ─────────────────────────────
+
+function openExam(examId) {
+  activeExam = EXAM_SETS.find(e => e.id === examId);
+  if (!activeExam) return;
+
+  currentQuestion = 0;
+  answers = {};
+  timeLeft = activeExam.duration * 60;
+
+  document.getElementById('exam-window-title').textContent = activeExam.title;
+  document.getElementById('exam-window-sub').textContent =
+    `${activeExam.questions.length} questions · ${activeExam.duration} minutes · ${activeExam.subject}`;
+
+  showView('view-exam');
+  renderQuestion();
+  renderQNav();
+  startTimer();
+}
+
+function renderQuestion() {
+  const q = activeExam.questions[currentQuestion];
+  const total = activeExam.questions.length;
+  const panel = document.getElementById('question-panel');
+  const optLetters = ['A', 'B', 'C', 'D'];
+
+  panel.innerHTML = `
+    <div class="q-number">Question ${currentQuestion + 1} of ${total}</div>
+    <div class="q-text">${q.text}</div>
+    <ul class="options-list">
+      ${q.options.map((opt, i) => `
+        <li class="option-item ${answers[currentQuestion] === i ? 'selected' : ''}"
+            onclick="selectAnswer(${i})">
+          <span class="option-key">${optLetters[i]}</span>
+          ${opt}
+        </li>
+      `).join('')}
+    </ul>
+    <div class="q-nav">
+      <button class="btn btn-outline btn-sm" onclick="prevQuestion()" ${currentQuestion === 0 ? 'disabled style="opacity:0.4;cursor:not-allowed"' : ''}>
+        ← Previous
+      </button>
+      <span style="font-size:12px;color:var(--text-3)">${currentQuestion + 1} / ${total}</span>
+      <button class="btn btn-primary btn-sm" onclick="nextQuestion()" ${currentQuestion === total - 1 ? 'disabled style="opacity:0.4;cursor:not-allowed"' : ''}>
+        Next →
+      </button>
+    </div>
+  `;
+
+  updateProgress();
+}
+
+function selectAnswer(optIndex) {
+  answers[currentQuestion] = optIndex;
+  renderQuestion();
+  renderQNav();
+}
+
+function nextQuestion() {
+  if (currentQuestion < activeExam.questions.length - 1) {
+    currentQuestion++;
+    renderQuestion();
+    renderQNav();
+  }
+}
+
+function prevQuestion() {
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    renderQuestion();
+    renderQNav();
+  }
+}
+
+function renderQNav() {
+  const grid = document.getElementById('q-nav-grid');
+  const total = activeExam.questions.length;
+  grid.innerHTML = '';
+
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement('div');
+    dot.className = `q-dot${i === currentQuestion ? ' current' : ''}${answers[i] !== undefined ? ' answered' : ''}`;
+    dot.textContent = i + 1;
+    dot.onclick = () => { currentQuestion = i; renderQuestion(); renderQNav(); };
+    grid.appendChild(dot);
+  }
+}
+
+function updateProgress() {
+  const total = activeExam.questions.length;
+  const answered = Object.keys(answers).length;
+  const pct = Math.round((answered / total) * 100);
+  document.getElementById('progress-count').textContent = `${answered} / ${total}`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ─── TIMER ───────────────────────────────────
+
+function startTimer() {
+  clearTimer();
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearTimer();
+      alert('Time is up! Exam auto-submitted.');
+    }
+  }, 1000);
+}
+
+function clearTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60);
+  const s = timeLeft % 60;
+  const el = document.getElementById('exam-timer');
+  if (el) el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  if (el && timeLeft <= 300) el.style.background = '#FFE0E0';
+  if (el && timeLeft <= 60) el.style.color = '#A32D2D';
+}
+
+// ─── BANK WINDOW ─────────────────────────────
+
+function openBank(bankId) {
+  activeBank = QUESTION_BANKS.find(b => b.id === bankId);
+  if (!activeBank) return;
+
+  activeTopic = null;
+  document.getElementById('bank-window-title').textContent = activeBank.title;
+  document.getElementById('bank-window-sub').textContent =
+    `${activeBank.totalQuestions} questions across ${activeBank.topics.length} topics · ${activeBank.category}`;
+
+  showView('view-bank');
+  renderTopics();
+  renderBankQuestions();
+}
+
+function renderTopics(filter = '') {
+  const list = document.getElementById('topic-list');
+  list.innerHTML = '';
+
+  const allItem = document.createElement('div');
+  allItem.className = `topic-item${activeTopic === null ? ' active' : ''}`;
+  allItem.innerHTML = `All Topics <span class="topic-count">${activeBank.totalQuestions}</span>`;
+  allItem.onclick = () => { activeTopic = null; renderTopics(filter); renderBankQuestions(); };
+  list.appendChild(allItem);
+
+  activeBank.topics
+    .filter(t => t.name.toLowerCase().includes(filter.toLowerCase()))
+    .forEach(topic => {
+      const item = document.createElement('div');
+      item.className = `topic-item${activeTopic === topic.name ? ' active' : ''}`;
+      item.innerHTML = `${topic.name} <span class="topic-count">${topic.count}</span>`;
+      item.onclick = () => { activeTopic = topic.name; renderTopics(filter); renderBankQuestions(); };
+      list.appendChild(item);
+    });
+}
+
+function renderBankQuestions() {
+  const list = document.getElementById('bank-q-list');
+  const optLetters = ['A', 'B', 'C', 'D'];
+  let questions = [];
+
+  if (activeTopic === null) {
+    activeBank.topics.forEach(t => questions.push(...t.questions.map(q => ({ ...q, topic: t.name }))));
+    document.getElementById('bank-topic-title').textContent = 'All Questions';
+    document.getElementById('bank-topic-sub').textContent = `Showing all ${questions.length} questions in this bank`;
+  } else {
+    const t = activeBank.topics.find(t => t.name === activeTopic);
+    if (t) {
+      questions = t.questions.map(q => ({ ...q, topic: t.name }));
+      document.getElementById('bank-topic-title').textContent = t.name;
+      document.getElementById('bank-topic-sub').textContent = `${t.count} questions in this topic`;
+    }
+  }
+
+  if (questions.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-title">No questions found</div>
+        <div class="empty-sub">Try a different topic or add new questions</div>
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = '';
+  questions.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.innerHTML = `
+      <div class="q-card-header">
+        <span class="q-card-num">Q${i + 1}</span>
+        <div class="q-card-text">${q.text}</div>
+      </div>
+      <div class="q-card-options">
+        ${q.options.map((opt, idx) => `
+          <div class="q-opt${idx === q.correct ? ' correct' : ''}">
+            <span class="q-opt-key">${optLetters[idx]}.</span> ${opt}
+          </div>
+        `).join('')}
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function filterTopics(value) {
+  renderTopics(value);
+}
+
+// ─── INIT ────────────────────────────────────
+
+window.addEventListener('DOMContentLoaded', () => {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+});
+</script>
+</body>
+</html>
